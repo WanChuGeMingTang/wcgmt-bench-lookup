@@ -1,0 +1,42 @@
+# WCGMT 3DMark Score Lookup
+
+> A tiny single-file web tool that looks up Time Spy **graphics-score medians** from 3DMark's public leaderboards. Double-click to run — no login, no API key, no data uploaded.
+
+![Demo: 4060 and 5050](assets/lookup-demo.png)
+
+*Demo: real lookups for RTX 4060 (100 samples) and RTX 5050 (8 samples, flagged with `*`).*
+
+## Why
+
+Pricing a used GPU needs a score baseline, but the official 3DMark site shows one result at a time and CPU platforms skew the numbers. This tool pins the convention: read the public leaderboard and take the **median of the top 100 Graphics scores, rounded down** — the same metric used in the WCGMT GPU price sheet.
+
+## Features
+
+- **Single lookup**: type a keyword, pick the exact model from the dropdown, get the result.
+- **Batch lookup**: match candidates first → review each row manually → then query. Never silently substitutes a similar model (5050 won't become 4060, 470D won't become 480).
+- **CPU tiers**: tries three AM5 tiers by default and uses the CPU with the most valid samples; any single CPU can be selected manually.
+- **Result detail**: median, valid sample count, max/min, CPU used, tier, plus a link to verify on 3DMark, with per-tier breakdown.
+- **Short-sample flag**: fewer than 100 entries are computed from what exists and marked with a red `*` — no padding, no approximation.
+
+## Methodology
+
+- Leaderboard is sorted by graphics score descending; the top 100 are taken and the median is floored. The site's "Average score" is also a median internally (the API field is `medianscore`) — only the label differs. Median resists outliers better than a mean.
+- When a tier has several CPUs, the one with the **most valid samples** is used.
+- Missing samples show "no results" explicitly; no near-match model is substituted.
+- Reported scores are **Graphics score**, not the overall score.
+
+## Usage
+
+Download `index.html` and open it in Chrome or Edge. Access to `www.3dmark.com` is required; if requests hang, check your network or proxy.
+
+## Privacy
+
+Single front-end file. All queries go straight from your browser to 3DMark's public endpoints. No account, no cookies, no analytics, no backend — this project collects and stores nothing.
+
+## Disclaimer
+
+**Unofficial project.** Not affiliated with, endorsed by, or connected to UL Solutions (owner of 3DMark). 3DMark is a trademark of UL Solutions. Data comes from public leaderboards and is provided for personal study and research only — do not resell it. Provided AS-IS, without warranty of accuracy or availability.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
