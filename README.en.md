@@ -12,7 +12,7 @@ Pricing a used GPU needs a score baseline, but the official 3DMark site shows on
 
 ## Features
 
-- **Single lookup**: type a keyword, pick the exact model from the dropdown, get the result.
+- **Single lookup**: type a keyword (unspaced forms like `5060Ti`, `RTX5060Ti`, `9070GRE` work too), pick the exact model from the dropdown, get the result.
 - **Batch lookup**: match candidates first → review each row manually → then query. Never silently substitutes a similar model (5050 won't become 4060, 470D won't become 480).
 - **CPU tiers**: tries three AM5 tiers by default and uses the CPU with the most valid samples; any single CPU can be selected manually.
 - **Result detail**: median, valid sample count, max/min, CPU used, tier, plus a link to verify on 3DMark, with per-tier breakdown.
@@ -20,7 +20,7 @@ Pricing a used GPU needs a score baseline, but the official 3DMark site shows on
 
 ## Methodology
 
-- Leaderboard is sorted by graphics score descending; the top 100 are taken and the median is floored. The site's "Average score" is also a median internally (the API field is `medianscore`) — only the label differs. Median resists outliers better than a mean.
+- Leaderboard is sorted by graphics score descending; the top 100 are taken and the median is floored — matching what the official page displays.
 - When a tier has several CPUs, the one with the **most valid samples** is used.
 - Missing samples show "no results" explicitly; no near-match model is substituted.
 - Reported scores are **Graphics score**, not the overall score.

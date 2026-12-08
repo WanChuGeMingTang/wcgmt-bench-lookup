@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="WCGMT 3DMark Score Lookup - 从 3DMark 公开榜单查询 Time Spy 图形分中位数。非官方工具，无需登录。">
+<meta name="description" content="WCGMT 3DMark Score Lookup - 查询 Time Spy 图形分。非官方工具，无需登录。">
 <title>WCGMT 3DMark Score Lookup | 玩出个名堂 · 显卡跑分速查台</title>
 <style>
   :root{
@@ -15,7 +15,7 @@
   body{margin:0;background:var(--bg);color:var(--text);
     font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   .wrap{max-width:1040px;margin:0 auto;padding:28px 20px 60px}
-  h1{font-size:22px;margin:0 0 6px;letter-spacing:.5px}
+  h1{font-size:22px;margin:0 0 10px;letter-spacing:.5px}
   .sub{color:var(--muted);font-size:13px;margin-bottom:22px}
   .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:16px;
     box-shadow:0 1px 2px rgba(16,24,40,.04)}
@@ -72,22 +72,23 @@
   .tag{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 6px;border-radius:4px}
   details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10px}
   .brand-banner{display:block;width:100%;margin:26px 0 0;border-radius:10px}
+  /* 页头：品牌完整 LOGO | 工具名（与自用版同一套样式） */
+  h1{display:flex;align-items:center;gap:0}
+  h1 .h1-logo{height:34.8px;width:auto;display:block;flex:none}  /* 34.8px = 22px 字号档锁标高（1.575×） */
+  h1 .h1-name{font-size:22px;font-weight:700;letter-spacing:.4px;color:#465062;
+    margin-left:13px;padding-left:13px;border-left:1px solid var(--border);line-height:1.2}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>玩出个名堂 · 显卡跑分速查台</h1>
-  <div class="sub">非官方工具 · 数据来自 3DMark 公开榜单，与 UL Solutions 无隶属或授权关系。<br>
-    直接读 3DMark 公开数据库，取榜单 <b>TOP100 图形分（Graphics score）</b>的<b>中位数</b>并向下取整，与行情表 TS 口径一致；<br>
-    样本不足 100 条时按实际条数计算并标 <span style="color:var(--bad);font-weight:600">*</span>。<br>
-    CPU 口径按 AM5（DDR5）三档：<span class="tag">7700/7700X</span> → <span class="tag">7600X/7600/7500F</span> → <span class="tag">9700X/9600X/9500F/9700F</span>。
-  </div>
+  <h1><img class="h1-logo" src="assets/logo-full-dark.svg" alt="玩出个名堂"><span class="h1-name">显卡跑分速查台</span></h1>
+  <div class="sub">非官方工具 · 数据来自 3DMark 公开榜单，与 UL Solutions 无隶属或授权关系。</div>
 
   <div class="card">
     <h2>单个查询</h2>
     <div class="row">
       <div class="rel" style="flex:2 1 320px">
-        <label class="f">显卡型号（输入关键字，选下拉里的准确型号）</label>
+        <label class="f">显卡型号（不必管空格和 RTX/RX 前缀，输入后选下拉里的准确型号）</label>
         <input type="text" id="gpuQ" placeholder="例如：4060 Ti / RX 6750 GRE / Arc A380" autocomplete="off">
         <div class="drop" id="gpuDrop"></div>
       </div>
@@ -117,7 +118,7 @@
     <h2>批量查询</h2>
     <div class="row">
       <div style="flex:2 1 460px">
-        <label class="f">每行一个型号。流程：① 匹配型号（列出候选）→ ② 人工核对后查询，不会自动拿错型号查分。</label>
+        <label class="f">每行一个型号，连写也认（5060Ti / RTX5060Ti / 7600XT）。流程：① 匹配型号（列出候选）→ ② 人工核对后查询，不会自动拿错型号查分。</label>
         <textarea id="batchIn" placeholder="RTX 4060
 RX 6750 GRE 10G
 GTX 1060 6G
@@ -136,14 +137,12 @@ Arc A380 6G"></textarea>
   <div class="card">
     <h2>说明</h2>
     <div class="foot">
-      · <b>TOP100 中位数</b>：3DMark 榜单按图形分降序，取前 100 条的 Graphics score 算中位数并向下取整。官方页面显示的 <b>Average score</b> 其实也是中位数（节点 id 为 medianScore，接口叫 medianscore），只是名字叫 average；中位数抗离群值，比平均数更稳，且与官方一致。<br>
-      · <span style="color:var(--bad);font-weight:600">*</span> <b>样本不足 100 条</b>时按库里实际条数取，不补数、不近似，结果仅供参考。<br>
-      · 同一档位里若有多个 CPU，取<b>有效样本最多</b>的那颗，避免某颗 CPU 只有 1 条成绩把中位数带偏。<br>
-      · <b>批量查询分两步</b>：先匹配并列出候选型号，人工逐个核对（可改下拉框或直接改 gpuId）后再查分；不会自动拿相似型号顶替。<br>
-      · 查不到样本时会明确显示「无样本」，不会用近似型号凑数（RX 470D 这类库中没有的型号就是没有）。<br>
-      · <b>备注：分数为图形项。</b>此处分数对应行情表 TS 列（图形项）口径。<br>
-      · 数据来自 3DMark 公开接口，需要能正常访问 www.3dmark.com；若一直转圈，先确认网络/代理。<br>
-      · 非官方项目，与 UL Solutions 无隶属或授权关系；3DMark 为 UL Solutions 商标。数据仅供个人学习研究，请勿用于商业转售。
+      · <b>分数口径</b>：Time Spy 图形分，与 3DMark 官方页面显示值一致，与「玩出个名堂」显卡行情表 TS 列口径相同。<br>
+      · <b>CPU 口径</b>：固定 AM5 平台，自动取样本最多的那组；样本偏少时按实际条数计算，仅供参考（标 <span style="color:var(--bad);font-weight:600">*</span>）。<br>
+      · <b>批量查询分两步</b>：先匹配候选型号，人工核对后再查分，不会用相似型号顶替。<br>
+      · 查不到样本时显示「无样本」，不凑数。<br>
+      · 需能正常访问 www.3dmark.com，一直转圈请先检查网络。<br>
+      · 非官方项目，与 UL Solutions 无隶属或授权关系；3DMark 为其商标，数据仅供学习研究。
     </div>
   </div>
 
@@ -167,7 +166,7 @@ async function api(path){
 const searchGpu = t => api('/proxycon/ajax/search/gpuname?term=' + encodeURIComponent(t));
 const searchCpu = t => api('/proxycon/ajax/search/cpuname?term=' + encodeURIComponent(t));
 // 榜单页内部用的 newsearch：单次请求即返回按图形分降序的前 100 条，
-// 每条自带 graphicsScore。口径与行情表一致：取 TOP100 图形分中位数；
+// 每条自带 graphicsScore。口径与行情表一致：Time Spy 图形分；
 // 不足 100 条时有多少取多少，并用 short 标记出来。
 async function topGraphics(cpuId, gpuId){
   const qs = `test=spy%20P&cpuId=${cpuId}&gpuId=${gpuId}&gpuCount=&gpuType=ALL&deviceType=ALL`
@@ -214,6 +213,46 @@ function bestMatch(name, cands){
   return bs >= 160 ? {c:best, s:bs} : null;
 }
 
+/* ---------- 输入归一化 ----------
+   3DMark 的型号搜索对连写零容忍：「3070ti / 7600XT / 5060Ti」直接返回 0 条，
+   因为库里的标签是「3070 Ti」这种带空格的写法。所以按顺序换几种写法重试，
+   顺带把容量后缀（16G/8GB）和 RTX/RX/Arc 前缀兜掉。 */
+function variants(name){
+  const out = [];
+  const push = s => { s = String(s).replace(/\s+/g,' ').trim(); if(s && !out.includes(s)) out.push(s); };
+  const raw = String(name).trim();
+  push(raw);
+  const noMem = raw.replace(/\s*\d+\s*GB?$/i,'').trim();          // 5060Ti 16G → 5060Ti
+  push(noMem);
+  const split = noMem.replace(/([a-z])(\d)/gi,'$1 $2')            // RTX5060Ti → RTX 5060 Ti
+                      .replace(/(\d)([a-z])/gi,'$1 $2')           // 7600XT → 7600 XT
+                      .replace(/\s+/g,' ')
+                      .trim();
+  push(split);
+  push(split.replace(/^(?:(?:nvidia|geforce|amd|radeon|intel|arc|rtx|gtx|rx|gts|gt)\s+)+/i,''));
+  const num = split.match(/\d{3,4}/);                             // 7600 XT → 7600（最后兜底）
+  if(num) push(num[0]);
+  return out;
+}
+
+/* 依次用各种写法搜，一旦有候选的贴合度到 300（精准命中）就停，不再多打请求 */
+async function searchPool(name){
+  const seen = new Map();
+  for(const t of variants(name)){
+    let list = [];
+    try{ list = (await searchGpu(t)) || []; }catch(e){ continue; }
+    if(!list.length) continue;
+    list.forEach(c=>{ if(!seen.has(String(c.id))) seen.set(String(c.id), c); });
+    const top = Math.max(0, ...[...seen.values()].map(c=>scoreMatch(name, c.label)));
+    if(top >= 300) break;
+  }
+  return [...seen.values()]
+    .map(c=>({id:c.id, label:c.label, score:scoreMatch(name, c.label)}))
+    .sort((a,b)=> b.score - a.score
+              || String(a.label).length - String(b.label).length
+              || String(a.label).localeCompare(String(b.label)));
+}
+
 /* ---------- 单个查询 ---------- */
 let pickedGpu = null;
 const gpuQ = document.getElementById('gpuQ');
@@ -228,11 +267,11 @@ gpuQ.addEventListener('input', ()=>{
   dropTimer = setTimeout(async ()=>{
     const seq = ++dropSeq;
     try{
-      const list = await searchGpu(t);
+      const list = await searchPool(t);
       if(seq !== dropSeq) return;
       if(!list.length){ gpuDrop.innerHTML = '<div style="color:var(--muted)">库里没有匹配的型号</div>'; gpuDrop.style.display='block'; return; }
       gpuDrop.innerHTML = list.slice(0,40).map(c=>
-        `<div data-id="${c.id}" data-label="${esc(c.label)}"><span>${esc(c.label)}</span><span class="id">${c.id}</span></div>`
+        `<div data-id="${c.id}" data-label="${esc(c.label)}">${esc(c.label)}</div>`
       ).join('');
       gpuDrop.style.display='block';
     }catch(e){
@@ -253,9 +292,7 @@ function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;'
 
 async function resolveGpu(name){
   if(pickedGpu && gpuQ.value === pickedGpu.label) return pickedGpu;
-  const term = name.replace(/\s*\d+\s*G$/i,'').trim() || name;
-  let list = await searchGpu(term);
-  if(!list.length) list = await searchGpu(name);
+  const list = await searchPool(name);
   const m = bestMatch(name, list);
   return m ? {id:m.c.id, label:m.c.label} : null;
 }
@@ -282,11 +319,7 @@ async function queryGpu(name, cpuMode){
 }
 /* 批量第一步：列出每个输入的候选型号，让人核对后再查分 */
 async function candidatesFor(name){
-  const term = name.replace(/\s*\d+\s*G$/i,'').trim() || name;
-  let list = await searchGpu(term);
-  if(!list.length) list = await searchGpu(name);
-  return (list||[]).map(c=>({id:c.id, label:c.label, score:scoreMatch(name, c.label)}))
-          .sort((a,b)=>b.score-a.score);
+  return await searchPool(name);
 }
 
 function renderOne(res){
@@ -299,9 +332,9 @@ function renderOne(res){
   const link = c ? `https://www.3dmark.com/search#advanced?test=spy%20P&cpuId=${c.cpuId}&gpuId=${g.id}&page=1` : '';
   let html = `<div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start">
       <div>
-        <div style="font-weight:600">${esc(g.label)} <span class="pill">gpuId ${g.id}</span></div>
+        <div style="font-weight:600">${esc(g.label)}</div>
         ${c ? `<div class="kv" style="margin-top:10px">
-          <div><span>图形分中位数</span><div class="hero"><span class="score${c.short?' low':''}" title="${c.short?'样本不足100条，按实际条数计算':''}">${c.median.toLocaleString('en-US')}${c.short?'<i class="star">*</i>':''}</span></div></div>
+          <div><span>图形分</span><div class="hero"><span class="score${c.short?' low':''}" title="${c.short?'样本偏少，按实际条数计算':''}">${c.median.toLocaleString('en-US')}${c.short?'<i class="star">*</i>':''}</span></div></div>
           <div><span>有效样本</span><div class="minor">${c.n}${c.short?'<span style="font-size:13px;color:var(--bad)"> /100</span>':''}</div></div>
           <div><span>最高</span><div class="minor">${c.max.toLocaleString('en-US')}</div></div>
           <div><span>最低</span><div class="minor">${c.min.toLocaleString('en-US')}</div></div>
@@ -320,7 +353,7 @@ function renderOne(res){
       t.hits.forEach(h=>{
         const chosen = c && h.cpuId===c.cpuId && h.tier===c.tier;
         html += `<tr class="${chosen?'chosen':''}"><td>第 ${t.tier} 档</td><td>${esc(h.cpu)}${chosen?' <span class="pill pick">采用</span>':''}</td>
-          <td class="num"><span class="score${h.short?' low':''}" title="${h.short?'样本不足100条':''}">${h.n}${h.short?'<i class="star">*</i>':''}</span></td><td class="num">${h.median.toLocaleString('en-US')}</td>
+          <td class="num"><span class="score${h.short?' low':''}" title="${h.short?'样本偏少':''}">${h.n}${h.short?'<i class="star">*</i>':''}</span></td><td class="num">${h.median.toLocaleString('en-US')}</td>
           <td class="num">${h.max.toLocaleString('en-US')}</td><td class="num">${h.min.toLocaleString('en-US')}</td></tr>`;
       });
     }
@@ -374,42 +407,33 @@ function renderConfirm(){
   box.innerHTML = `<div class="confirm-box">
     <div style="font-size:13px;margin-bottom:8px"><b>第 ② 步：核对型号</b>
       <span class="hint">默认选中匹配度最高的候选，请逐行确认；不对我改下拉框。带 <span class="pill warn">核对</span> 的是匹配度不够高或没找到，务必人工指定。</span></div>
-    <table><thead><tr><th>输入型号</th><th>3DMark 型号（默认最佳匹配）</th><th class="num">gpuId</th><th>匹配度</th></tr></thead><tbody>` +
+    <table><thead><tr><th>输入型号</th><th>3DMark 型号（默认最佳匹配）</th><th>匹配度</th></tr></thead><tbody>` +
     batchCands.map((x,i)=>{
       const best = x.list[0], low = !best || best.score < 300;
       const opts = x.list.length
         ? x.list.map((c,j)=>`<option value="${c.id}" data-label="${esc(c.label)}" ${j===0?'selected':''}>${esc(c.label)}</option>`).join('')
-        : `<option value="" data-label="">— 未找到，需手动填 gpuId —</option>`;
+        : `<option value="" data-label="">— 未找到匹配型号 —</option>`;
       return `<tr><td>${esc(x.name)}</td>
-        <td><select id="bs_${i}" class="${low?'low':''}" onchange="onCandChange(${i})">${opts}</select>
-            <input type="text" id="bid_${i}" value="${best?best.id:''}" placeholder="gpuId" style="width:90px;margin-left:6px" title="可手动改 gpuId"></td>
-        <td class="num">${best?best.score:0}</td>
+        <td><select id="bs_${i}" class="${low?'low':''}">${opts}</select></td>
         <td>${low?'<span class="pill warn">核对</span>':'<span class="pill ok">精准</span>'}</td></tr>`;
     }).join('') + `</tbody></table>
     <div class="hint" style="margin-top:8px">${warn?`⚠ ${warn} 条需要重点核对。`:'全部为精准匹配。'}确认无误后点上面的「② 确认并查询」。</div>
   </div>`;
   btnRun.disabled = false;
 }
-function onCandChange(i){
-  const sel = document.getElementById('bs_'+i);
-  const o = sel.options[sel.selectedIndex];
-  document.getElementById('bid_'+i).value = o ? o.value : '';
-}
 
-/* 第二步：严格用人确认过的 gpuId 查分，不再自动匹配 */
+/* 第二步：严格用人确认过的候选查分，不再自动匹配 */
 btnRun.addEventListener('click', async ()=>{
   btnRun.disabled = true; btnRun.textContent = '查询中…';
   batchRows = []; renderBatch();
   const picks = batchCands.map((x,i)=>{
     const sel = document.getElementById('bs_'+i), o = sel && sel.options[sel.selectedIndex];
-    const id = (document.getElementById('bid_'+i).value||'').trim();
-    const label = (o && o.value===id && o.dataset.label) ? o.dataset.label : (id ? '手动指定 gpuId '+id : '');
-    return {name:x.name, id, label};
+    return {name:x.name, id:(o && o.value) || '', label:(o && o.dataset.label) || ''};
   });
   for(let i=0;i<picks.length;i++){
     const p = picks[i];
     batchTip.textContent = `查询 ${i+1} / ${picks.length}  ${p.name}`;
-    if(!p.id){ batchRows.push({name:p.name, ok:false, reason:'未指定 gpuId'}); renderBatch(); continue; }
+    if(!p.id){ batchRows.push({name:p.name, ok:false, reason:'没找到匹配型号，未查询'}); renderBatch(); continue; }
     try{
       const r = await queryWithGpu({id:p.id, label:p.label}, 'auto', p.name);
       batchRows.push(r.ok && r.chosen
@@ -428,13 +452,13 @@ function renderBatch(){
   if(!batchRows.length){ box.innerHTML = ''; return; }
   const okN = batchRows.filter(r=>r.ok).length;
   const shortN = batchRows.filter(r=>r.ok && r.short).length;
-  box.innerHTML = `<div class="hint" style="margin-bottom:8px">成功 ${okN} · 未查到 ${batchRows.length-okN}${shortN?` · <span style="color:var(--bad);font-weight:600">样本不足100：${shortN} 条（标 *）</span>`:''}</div>
-    <table><thead><tr><th>输入型号</th><th>匹配到的 3DMark 型号</th><th class="num">TOP100 图形分中位数</th>
-    <th class="num">样本</th><th>采用 CPU</th><th class="num">gpuId</th></tr></thead><tbody>` +
+  box.innerHTML = `<div class="hint" style="margin-bottom:8px">成功 ${okN} · 未查到 ${batchRows.length-okN}${shortN?` · <span style="color:var(--bad);font-weight:600">样本偏少：${shortN} 条（标 *）</span>`:''}</div>
+    <table><thead><tr><th>输入型号</th><th>匹配到的 3DMark 型号</th><th class="num">图形分</th>
+    <th class="num">样本</th><th>采用 CPU</th></tr></thead><tbody>` +
     batchRows.map(r=> r.ok
-      ? `<tr><td>${esc(r.name)}</td><td>${esc(r.gpu)}</td><td class="num"><span class="score${r.short?' low':''}" title="${r.short?'样本不足100条，按实际条数计算':''}"><b>${r.median.toLocaleString('en-US')}</b>${r.short?'<i class="star">*</i>':''}</span></td>
-         <td class="num">${r.n}</td><td>${esc(r.cpu)}</td><td class="num">${r.id}</td></tr>`
-      : `<tr><td>${esc(r.name)}</td><td colspan="5" style="color:var(--bad)">${esc(r.reason)}</td></tr>`
+      ? `<tr><td>${esc(r.name)}</td><td>${esc(r.gpu)}</td><td class="num"><span class="score${r.short?' low':''}" title="${r.short?'样本偏少，按实际条数计算':''}"><b>${r.median.toLocaleString('en-US')}</b>${r.short?'<i class="star">*</i>':''}</span></td>
+         <td class="num">${r.n}</td><td>${esc(r.cpu)}</td></tr>`
+      : `<tr><td>${esc(r.name)}</td><td colspan="4" style="color:var(--bad)">${esc(r.reason)}</td></tr>`
     ).join('') + '</tbody></table>';
 }
 
