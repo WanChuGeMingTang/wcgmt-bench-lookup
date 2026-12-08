@@ -61,8 +61,12 @@
   td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
   tr.chosen td{background:#f4f8ff}
   .big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+  .hero{font-size:34px;font-weight:700;color:var(--accent-deep);font-variant-numeric:tabular-nums;letter-spacing:.3px;line-height:1.25}
+  .hero .score{padding:3px 22px 3px 9px}
+  .hero .score .star{right:7px;top:6px;font-size:15px}
+  .minor{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:0}
   .kv{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-end;margin-bottom:6px}
-  .kv div span{display:block;font-size:12px;color:var(--muted)}
+  .kv>div>span{display:block;font-size:12px;color:var(--muted)}
   .err{color:var(--bad);font-size:13px;margin-top:8px}
   .foot{color:var(--muted);font-size:12px;line-height:1.9;margin-top:8px}
   .tag{font-family:var(--mono);font-size:12px;background:var(--chip);padding:1px 6px;border-radius:4px}
@@ -297,10 +301,10 @@ function renderOne(res){
       <div>
         <div style="font-weight:600">${esc(g.label)} <span class="pill">gpuId ${g.id}</span></div>
         ${c ? `<div class="kv" style="margin-top:10px">
-          <div><span>TOP100 图形分中位数</span><div class="big"><span class="score${c.short?' low':''}" title="${c.short?'样本不足100条，按实际条数计算':''}">${c.median.toLocaleString('en-US')}${c.short?'<i class="star">*</i>':''}</span></div></div>
-          <div><span>有效样本</span><div class="big">${c.n}${c.short?'<span style="font-size:13px;color:var(--bad)"> /100</span>':''}</div></div>
-          <div><span>最高</span><div class="big" style="font-size:18px">${c.max.toLocaleString('en-US')}</div></div>
-          <div><span>最低</span><div class="big" style="font-size:18px">${c.min.toLocaleString('en-US')}</div></div>
+          <div><span>图形分中位数</span><div class="hero"><span class="score${c.short?' low':''}" title="${c.short?'样本不足100条，按实际条数计算':''}">${c.median.toLocaleString('en-US')}${c.short?'<i class="star">*</i>':''}</span></div></div>
+          <div><span>有效样本</span><div class="minor">${c.n}${c.short?'<span style="font-size:13px;color:var(--bad)"> /100</span>':''}</div></div>
+          <div><span>最高</span><div class="minor">${c.max.toLocaleString('en-US')}</div></div>
+          <div><span>最低</span><div class="minor">${c.min.toLocaleString('en-US')}</div></div>
           <div><span>采用 CPU</span><div style="font-weight:600;font-size:15px;padding-bottom:2px">${esc(c.cpu)}</div></div>
           <div><span>档位</span><div style="font-weight:600;font-size:15px;padding-bottom:2px">第 ${c.tier} 档</div></div>
         </div>` : `<div class="err" style="margin-top:10px">三档 CPU 下都没有有效成绩</div>`}
