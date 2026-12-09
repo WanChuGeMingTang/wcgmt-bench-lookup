@@ -27,7 +27,18 @@
 
 ## 使用方法
 
-下载 `index.html`，用浏览器（Chrome / Edge）打开即可。需要能正常访问 `www.3dmark.com`；若一直转圈，先检查网络或代理。
+下载 **Release 里的「显卡跑分速查台.html」**，用浏览器（Chrome / Edge）打开即可。需要能正常访问 `www.3dmark.com`；若一直转圈，先检查网络或代理。
+
+图片（品牌 LOGO、文末横幅）已以 base64 内嵌进 HTML，**整个文件可以随便挪到任何位置、发给任何人，不需要带 `assets/` 文件夹**。
+
+### 自己构建
+
+```bash
+python build_single.py                    # 输出到 dist/显卡跑分速查台.html
+python build_single.py 任意路径/输出.html   # 指定输出位置
+```
+
+`index.html` + `assets/` 是源文件，图片走相对路径；`build_single.py` 把图片转成 data URI 内联，产出可独立分发的单文件。改动源文件后重新跑一次即可。
 
 ## 隐私
 

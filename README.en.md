@@ -27,7 +27,18 @@ Pricing a used GPU needs a score baseline, but the official 3DMark site shows on
 
 ## Usage
 
-Download `index.html` and open it in Chrome or Edge. Access to `www.3dmark.com` is required; if requests hang, check your network or proxy.
+Download **"显卡跑分速查台.html" from Releases** and open it in Chrome or Edge. Access to `www.3dmark.com` is required; if requests hang, check your network or proxy.
+
+The images (brand logo, end-of-page banner) are embedded as base64 data URIs, so **the file works anywhere — no `assets/` folder needed**.
+
+### Build it yourself
+
+```bash
+python build_single.py                     # writes dist/显卡跑分速查台.html
+python build_single.py path/to/output.html  # or pick your own output path
+```
+
+`index.html` + `assets/` are the sources (images referenced by relative path); `build_single.py` inlines them as data URIs to produce a standalone distributable file. Re-run it after editing the sources.
 
 ## Privacy
 
