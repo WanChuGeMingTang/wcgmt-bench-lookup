@@ -34,11 +34,14 @@
 ### 自己构建
 
 ```bash
-python build_single.py                    # 输出到 dist/显卡跑分速查台.html
+python make_opt_assets.py               # 生成 assets/opt/ 下的压缩图（首次或改图后跑）
+python build_single.py                   # 输出到 dist/显卡跑分速查台.html
 python build_single.py 任意路径/输出.html   # 指定输出位置
 ```
 
-`index.html` + `assets/` 是源文件，图片走相对路径；`build_single.py` 把图片转成 data URI 内联，产出可独立分发的单文件。改动源文件后重新跑一次即可。
+`index.html` + `assets/` 是源文件，图片走相对路径；`build_single.py` 把图片转成 data URI 内联，产出可独立分发的单文件。
+
+**关于体积**：原图（SVG 85KB + 横幅 71KB）直接内联要多占 205KB，但页头 LOGO 实际只有 172×35、文末横幅只有 1000×250，原分辨率纯属浪费。`make_opt_assets.py` 按显示尺寸重新出图（LOGO 栅格化到 3 倍、透明 PNG；横幅缩到 2 倍宽、调色板量化），压到 45KB——内联后单文件 84KB，肉眼与原图无差别。改动源文件后重新跑这两个脚本即可。
 
 ## 隐私
 

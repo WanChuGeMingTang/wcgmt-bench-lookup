@@ -34,11 +34,14 @@ The images (brand logo, end-of-page banner) are embedded as base64 data URIs, so
 ### Build it yourself
 
 ```bash
-python build_single.py                     # writes dist/显卡跑分速查台.html
+python make_opt_assets.py                # generates the compressed images in assets/opt/
+python build_single.py                   # writes dist/显卡跑分速查台.html
 python build_single.py path/to/output.html  # or pick your own output path
 ```
 
-`index.html` + `assets/` are the sources (images referenced by relative path); `build_single.py` inlines them as data URIs to produce a standalone distributable file. Re-run it after editing the sources.
+`index.html` + `assets/` are the sources (images referenced by relative path); `build_single.py` inlines them as data URIs to produce a standalone distributable file.
+
+**On file size**: inlining the originals (85KB SVG + 71KB banner) costs 205KB, but the header logo renders at only 172×35 and the banner at 1000×250 — the full resolution is wasted. `make_opt_assets.py` re-renders them at display size (logo rasterized to 3× as a transparent PNG; banner scaled to 2× width and palette-quantized), cutting it to 45KB. The result is 84KB total — visually indistinguishable from the originals. Re-run both scripts after editing the sources.
 
 ## Privacy
 
