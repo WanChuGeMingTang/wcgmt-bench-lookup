@@ -137,7 +137,8 @@ Arc A380 6G"></textarea>
   <div class="card">
     <h2>说明</h2>
     <div class="foot">
-      · <b>分数口径</b>：Time Spy 图形分，与 3DMark 官方页面显示值一致，与「玩出个名堂」显卡行情表 TS 列口径相同。<br>
+      · <b>分数口径</b>：Time Spy 图形分，取榜单按图形分降序的<b>前 100 条</b>成绩算中位数并向下取整（不足 100 条按实际条数算，标 <span style="color:var(--bad);font-weight:600">*</span>）。与「玩出个名堂」显卡行情表 TS 列完全同一口径，两边数字可直接互相对照。<br>
+      · <b>与 3DMark 官网「Average score」不是一回事</b>：官网那个数取的是<b>全部</b>结果的中位数（服务端做了近似计算，数值本身还有 ±1 的抖动），本工具取的是前 100 条。样本越多两者差距越大（RTX 4060：官网约 10,601，本工具 11,420）。本工具以「与行情表一致」为准；想核对官网口径，点单查结果里的「查官方 Average」。<br>
       · <b>CPU 口径</b>：固定 AM5 平台，自动取样本最多的那组；样本偏少时按实际条数计算，仅供参考（标 <span style="color:var(--bad);font-weight:600">*</span>）。<br>
       · <b>批量查询分两步</b>：先匹配候选型号，人工核对后再查分，不会用相似型号顶替。<br>
       · 查不到样本时显示「无样本」，不凑数。<br>
@@ -302,12 +303,13 @@ async function queryWithGpu(gpu, cpuMode, name){
   const out = {ok:true, name, gpu, tiers:[], chosen:null};
   const tiers = cpuMode === 'auto' ? TIERS : [[[Number(cpuMode), CPU_NAME[cpuMode]]]];
   for(let i=0;i<tiers.length;i++){
-    const hits = [];
-    for(const [cid, cname] of tiers[i]){
+    // 同一档里的几颗 CPU 互不依赖，并发查；档与档之间仍按顺序，
+    // 因为只有上一档全都没样本才需要往下试。
+    const hits = (await Promise.all(tiers[i].map(async ([cid, cname])=>{
       let st = null;
       try{ st = await topGraphics(cid, gpu.id); }catch(e){ st = null; }
-      if(st) hits.push({tier:i+1, cpuId:cid, cpu:cname, ...st});
-    }
+      return st ? {tier:i+1, cpuId:cid, cpu:cname, ...st} : null;
+    }))).filter(Boolean);
     out.tiers.push({tier:i+1, hits});
     if(hits.length){ out.chosen = hits.sort((a,b)=>b.n-a.n)[0]; break; }
   }
@@ -342,6 +344,8 @@ function renderOne(res){
           <div><span>档位</span><div style="font-weight:600;font-size:15px;padding-bottom:2px">第 ${c.tier} 档</div></div>
         </div>` : `<div class="err" style="margin-top:10px">三档 CPU 下都没有有效成绩</div>`}
         ${link ? `<div style="margin-top:8px"><a href="${link}" target="_blank" style="color:var(--accent);font-size:13px">在 3DMark 网页上核对 ↗</a></div>` : ''}
+        ${c ? `<div style="margin-top:6px"><button class="ghost" id="btnOffAvg" style="padding:4px 10px;font-size:12px">查官方 Average 对照</button>
+          <span id="offAvgOut" class="hint" style="margin-left:8px"></span></div>` : ''}
       </div>
     </div>
     <details><summary>看各档明细</summary>
@@ -360,6 +364,32 @@ function renderOne(res){
   });
   html += '</tbody></table></details>';
   box.innerHTML = html;
+
+  const btnOA = document.getElementById('btnOffAvg');
+  if(btnOA && c) btnOA.addEventListener('click', ()=>fetchOfficialAverage(c.cpuId, g.id, c));
+}
+
+/* 官方页面「Average score」用的另一个接口 medianscore —— 取全量结果的中位数。
+   和本工具的「前 100 条中位」不是一回事，放在这里当参照，方便有疑问时核对。 */
+async function fetchOfficialAverage(cpuId, gpuId, c){
+  const out = document.getElementById('offAvgOut');
+  if(!out) return;
+  out.textContent = '查询中…';
+  const qs = `test=spy%20P&cpuId=${cpuId}&gpuId=${gpuId}&gpuCount=&gpuType=ALL&deviceType=ALL`
+    + `&storageModel=ALL&modelId=&showRamDisks=false&memoryChannels=&country=`
+    + `&scoreType=graphicsScore&hofMode=false&showInvalidResults=false&freeParams=`
+    + `&minGpuCoreClock=&maxGpuCoreClock=&minGpuMemClock=&maxGpuMemClock=&minCpuClock=&maxCpuClock=`;
+  try{
+    const d = await api('/proxycon/ajax/medianscore?' + qs);
+    const v = parseFloat(d.median);
+    if(!isFinite(v)){ out.innerHTML = '官方 Average：无数据'; return; }
+    const diff = v - c.median;
+    out.innerHTML = `官方 Average（全量中位）<b>${Math.round(v).toLocaleString('en-US')}</b>`
+      + `　本工具 ${c.median.toLocaleString('en-US')}　`
+      + `<span style="color:var(--muted)">差 ${diff>0?'+':''}${Math.round(diff).toLocaleString('en-US')}（样本越多差得越大）</span>`;
+  }catch(e){
+    out.textContent = '官方 Average：查询失败（' + e.message + '）';
+  }
 }
 
 document.getElementById('btnOne').addEventListener('click', async ()=>{
@@ -383,6 +413,23 @@ let batchRows = [], batchCands = [];
 const btnBatch = document.getElementById('btnBatch'), btnRun = document.getElementById('btnBatchRun');
 const batchTip = document.getElementById('batchTip');
 
+/* 并发闸：3DMark 公开接口实测不限流（8 路并发 × 8 请求全部成功，单次耗时不变），
+   但仍限 6 路，避免瞬时压太狠、也避免个别慢请求拖累整批。 */
+const MAX_CONCURRENT = 6;
+async function pool(items, worker){
+  const out = new Array(items.length);
+  let next = 0;
+  const runners = Array.from({length: Math.min(MAX_CONCURRENT, items.length)}, async ()=>{
+    while(true){
+      const i = next++;
+      if(i >= items.length) break;
+      out[i] = await worker(items[i], i);
+    }
+  });
+  await Promise.all(runners);
+  return out;
+}
+
 /* 第一步：只做型号匹配，把候选列出来给人确认，绝不自动查分 */
 btnBatch.addEventListener('click', async ()=>{
   const names = document.getElementById('batchIn').value.split('\n').map(s=>s.trim()).filter(Boolean);
@@ -391,10 +438,13 @@ btnBatch.addEventListener('click', async ()=>{
   btnRun.disabled = true;
   batchRows = []; batchCands = names.map(n=>({name:n, list:[]}));
   renderBatch(); document.getElementById('batchConfirm').innerHTML = '';
-  for(let i=0;i<names.length;i++){
-    batchTip.textContent = `匹配 ${i+1} / ${names.length}  ${names[i]}`;
-    try{ batchCands[i].list = await candidatesFor(names[i]); }catch(e){ batchCands[i].list = []; }
-  }
+  // 匹配也并发：每条独立，互不影响
+  let matched = 0;
+  await pool(names, async (n, i)=>{
+    try{ batchCands[i].list = await candidatesFor(n); }catch(e){ batchCands[i].list = []; }
+    matched++;
+    batchTip.textContent = `匹配 ${matched} / ${names.length}`;
+  });
   batchTip.textContent = `已匹配 ${names.length} 条，请逐行核对型号`;
   btnBatch.disabled = false; btnBatch.textContent = '① 重新匹配型号';
   renderConfirm();
@@ -425,24 +475,30 @@ function renderConfirm(){
 /* 第二步：严格用人确认过的候选查分，不再自动匹配 */
 btnRun.addEventListener('click', async ()=>{
   btnRun.disabled = true; btnRun.textContent = '查询中…';
-  batchRows = []; renderBatch();
   const picks = batchCands.map((x,i)=>{
     const sel = document.getElementById('bs_'+i), o = sel && sel.options[sel.selectedIndex];
     return {name:x.name, id:(o && o.value) || '', label:(o && o.dataset.label) || ''};
   });
-  for(let i=0;i<picks.length;i++){
-    const p = picks[i];
-    batchTip.textContent = `查询 ${i+1} / ${picks.length}  ${p.name}`;
-    if(!p.id){ batchRows.push({name:p.name, ok:false, reason:'没找到匹配型号，未查询'}); renderBatch(); continue; }
-    try{
-      const r = await queryWithGpu({id:p.id, label:p.label}, 'auto', p.name);
-      batchRows.push(r.ok && r.chosen
-        ? {name:p.name, gpu:p.label, id:p.id, median:r.chosen.median, n:r.chosen.n,
-           short:r.chosen.short, cpu:r.chosen.cpu, tier:r.chosen.tier, ok:true}
-        : {name:p.name, ok:false, reason:r.ok ? '无有效样本' : r.reason});
-    }catch(e){ batchRows.push({name:p.name, ok:false, reason:'请求失败：'+e.message}); }
+  // 并发查分：每张卡独立，6 路一批。结果按输入顺序落位，进度实时刷新。
+  batchRows = picks.map(p=>({name:p.name, pending:true}));
+  renderBatch();
+  let done = 0;
+  await pool(picks, async (p, i)=>{
+    if(!p.id){
+      batchRows[i] = {name:p.name, ok:false, reason:'没找到匹配型号，未查询'};
+    }else{
+      try{
+        const r = await queryWithGpu({id:p.id, label:p.label}, 'auto', p.name);
+        batchRows[i] = r.ok && r.chosen
+          ? {name:p.name, gpu:p.label, id:p.id, median:r.chosen.median, n:r.chosen.n,
+             short:r.chosen.short, cpu:r.chosen.cpu, tier:r.chosen.tier, ok:true}
+          : {name:p.name, ok:false, reason:r.ok ? '无有效样本' : r.reason};
+      }catch(e){ batchRows[i] = {name:p.name, ok:false, reason:'请求失败：'+e.message}; }
+    }
+    done++;
+    batchTip.textContent = `查询 ${done} / ${picks.length}`;
     renderBatch();
-  }
+  });
   batchTip.textContent = `完成 ${picks.length} / ${picks.length}`;
   btnRun.disabled = false; btnRun.textContent = '② 确认并查询';
 });
@@ -452,10 +508,13 @@ function renderBatch(){
   if(!batchRows.length){ box.innerHTML = ''; return; }
   const okN = batchRows.filter(r=>r.ok).length;
   const shortN = batchRows.filter(r=>r.ok && r.short).length;
-  box.innerHTML = `<div class="hint" style="margin-bottom:8px">成功 ${okN} · 未查到 ${batchRows.length-okN}${shortN?` · <span style="color:var(--bad);font-weight:600">样本偏少：${shortN} 条（标 *）</span>`:''}</div>
+  const pendN = batchRows.filter(r=>r.pending).length;
+  box.innerHTML = `<div class="hint" style="margin-bottom:8px">成功 ${okN} · 未查到 ${batchRows.length-okN-pendN}${pendN?` · 查询中 ${pendN}`:''}${shortN?` · <span style="color:var(--bad);font-weight:600">样本偏少：${shortN} 条（标 *）</span>`:''}</div>
     <table><thead><tr><th>输入型号</th><th>匹配到的 3DMark 型号</th><th class="num">图形分</th>
     <th class="num">样本</th><th>采用 CPU</th></tr></thead><tbody>` +
-    batchRows.map(r=> r.ok
+    batchRows.map(r=> r.pending
+      ? `<tr><td>${esc(r.name)}</td><td colspan="4" style="color:var(--muted)">查询中…</td></tr>`
+      : r.ok
       ? `<tr><td>${esc(r.name)}</td><td>${esc(r.gpu)}</td><td class="num"><span class="score${r.short?' low':''}" title="${r.short?'样本偏少，按实际条数计算':''}"><b>${r.median.toLocaleString('en-US')}</b>${r.short?'<i class="star">*</i>':''}</span></td>
          <td class="num">${r.n}</td><td>${esc(r.cpu)}</td></tr>`
       : `<tr><td>${esc(r.name)}</td><td colspan="4" style="color:var(--bad)">${esc(r.reason)}</td></tr>`

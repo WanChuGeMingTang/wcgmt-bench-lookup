@@ -13,14 +13,17 @@ Pricing a used GPU needs a score baseline, but the official 3DMark site shows on
 ## Features
 
 - **Single lookup**: type a keyword (unspaced forms like `5060Ti`, `RTX5060Ti`, `9070GRE` work too), pick the exact model from the dropdown, get the result.
-- **Batch lookup**: match candidates first → review each row manually → then query. Never silently substitutes a similar model (5050 won't become 4060, 470D won't become 480).
+- **Batch lookup**: match candidates first → review each row manually → then query. Never silently substitutes a similar model (5050 won't become 4060, 470D won't become 480). Queries run concurrently (up to 6 at a time) — 10 cards finish about 5× faster than one-by-one.
 - **CPU tiers**: tries three AM5 tiers by default and uses the CPU with the most valid samples; any single CPU can be selected manually.
 - **Result detail**: median, valid sample count, max/min, CPU used, tier, plus a link to verify on 3DMark, with per-tier breakdown.
+- **Official-convention comparison**: a button under the single-lookup result pulls up 3DMark's own "Average score" so the two conventions can be compared side by side.
 - **Short-sample flag**: fewer than 100 entries are computed from what exists and marked with a red `*` — no padding, no approximation.
 
 ## Methodology
 
-- Leaderboard is sorted by graphics score descending; the top 100 are taken and the median is floored — matching what the official page displays.
+- Leaderboard is sorted by graphics score descending; the **top 100** are taken and the median is floored. Fewer than 100 entries are computed from what exists and flagged with a red `*`.
+- **Exactly the same convention as the TS column in the WCGMT GPU price sheet** — the two sets of numbers can be compared directly.
+- **Note: this is not the same convention as the "Average score" shown on 3DMark's own site.** That figure is the median of **all** results (and the server approximates it, so the value itself jitters by ±1), whereas this tool takes the median of the **top 100**. The wider the sample pool, the bigger the gap — RTX 4060 reads ≈10,601 on the site and 11,420 here. Neither is wrong; they are different conventions. This tool sticks to "matches the price sheet". The single-lookup result includes a **"查官方 Average 对照"** button that pulls up the site's convention for side-by-side comparison.
 - When a tier has several CPUs, the one with the **most valid samples** is used.
 - Missing samples show "no results" explicitly; no near-match model is substituted.
 - Reported scores are **Graphics score**, not the overall score.
